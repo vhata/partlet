@@ -1,5 +1,10 @@
+import contextlib
+import http.server
+import threading
+
 import pytest
 
+from partlet import __version__
 from partlet.cli import main
 from partlet.export import export_project
 from partlet.gitutil import git, git_out
@@ -171,6 +176,58 @@ def test_fetch_published_tip(tmp_path, serve):
     with serve(tmp_path) as base:
         assert fetch_published_tip(base, "foo") == "c" * 40
         assert fetch_published_tip(base, "bar") is None
+
+
+@contextlib.contextmanager
+def _bot_filtering_site(refs: str):
+    """Serve refs, refusing Python's default agent as Cloudflare does."""
+    agents = []
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            agent = self.headers.get("User-Agent", "")
+            agents.append(agent)
+            if agent.startswith("Python-urllib/"):
+                body, status = b"error code: 1010", 403
+            elif self.path == "/foo/info/refs":
+                body, status = refs.encode(), 200
+            else:
+                body, status = b"not found", 404
+            self.send_response(status)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}", agents
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+
+def test_fetch_published_tip_identifies_partlet_to_bot_filters():
+    with _bot_filtering_site(f"{'c' * 40}\trefs/heads/main\n") as (base, agents):
+        assert fetch_published_tip(base, "foo") == "c" * 40
+        assert fetch_published_tip(base, "bar") is None
+    assert agents == [f"partlet/{__version__}"] * 2
+
+
+def test_fetch_published_tip_http_error_suggests_override(monkeypatch):
+    monkeypatch.setattr(
+        "partlet.review.USER_AGENT", "Python-urllib/3.12", raising=False
+    )
+    with (
+        _bot_filtering_site("") as (base, _),
+        pytest.raises(ReviewError, match=r"HTTP 403; pass --published-tip SHA"),
+    ):
+        fetch_published_tip(base, "foo")
 
 
 @pytest.mark.parametrize(
