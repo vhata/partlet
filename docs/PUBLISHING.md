@@ -188,14 +188,17 @@ directory locations missing from `previous_paths`. Inspect that content
 before answering yes.
 
 The default command reads the published tip from the public site's
-`<base_url>/<name>/info/refs` and needs no R2 credentials. When the site
-is unavailable, use `--published-tip <full-sha>` with its known
-published tip. `--first-publish` skips that lookup and asserts that the
-project has never been published. The older spelling
-`--published-tip none` has the same effect and remains supported; use
-only one of these options. For an existing publication, use its known
-tip or the default public-site lookup. A malformed or ambiguous refs
-response fails the review.
+`<base_url>/<name>/info/refs` and needs no R2 credentials. It identifies
+itself as `partlet/<version>`, because bot filters such as Cloudflare's
+commonly refuse Python's default User-Agent. When the site is
+unavailable or refuses the request, use `--published-tip <full-sha>`
+with its known published tip, for example the first field of
+`curl https://partlet.example.com/foo/info/refs`. `--first-publish`
+skips that lookup and asserts that the project has never been published.
+The older spelling `--published-tip none` has the same effect and
+remains supported; use only one of these options. For an existing
+publication, use its known tip or the default public-site lookup. A
+malformed or ambiguous refs response fails the review.
 
 Review scans the full exported history using the source root's gitleaks
 configuration. Findings prevent approval. A non-fast-forward export

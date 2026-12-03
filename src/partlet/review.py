@@ -8,6 +8,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from partlet import __version__
 from partlet.export import export_project
 from partlet.gitutil import git, git_out
 from partlet.history import is_ancestor
@@ -227,11 +228,20 @@ def earlier_locations(
     )
 
 
+# Sites behind Cloudflare commonly block Python's default User-Agent
+# ("Python-urllib/3.x") with error 1010, while Git and curl pass.
+USER_AGENT = f"partlet/{__version__}"
+PUBLISHED_TIP_HINT = (
+    "pass --published-tip SHA, or --first-publish if nothing is published"
+)
+
+
 def fetch_published_tip(base_url: str, name: str, timeout: float = 10) -> str | None:
     """Read the published tip from the public site, so review needs no credentials."""
     url = f"{base_url.rstrip('/')}/{name}/info/refs"
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(url, timeout=timeout) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             raw = response.read(1024 * 1024 + 1)
             if len(raw) > 1024 * 1024:
                 raise ReviewError(f"{url} returned an oversized refs response")
@@ -239,12 +249,11 @@ def fetch_published_tip(base_url: str, name: str, timeout: float = 10) -> str | 
     except urllib.error.HTTPError as e:
         if e.code == 404:
             return None
-        raise ReviewError(f"cannot read {url}: HTTP {e.code}") from e
-    except OSError as e:
         raise ReviewError(
-            f"cannot read {url}: {e}; pass --published-tip SHA, or "
-            "--published-tip none if nothing is published"
+            f"cannot read {url}: HTTP {e.code}; {PUBLISHED_TIP_HINT}"
         ) from e
+    except OSError as e:
+        raise ReviewError(f"cannot read {url}: {e}; {PUBLISHED_TIP_HINT}") from e
     tips = []
     for line in body.splitlines():
         sha, _, ref = line.partition("\t")
