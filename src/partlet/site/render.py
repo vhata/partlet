@@ -8,7 +8,9 @@ from jinja2 import Environment, PackageLoader, select_autoescape
 from markupsafe import Markup
 
 from partlet.site.build import build_index, build_pages
+from partlet.site.card import CARD_NAME
 from partlet.site.models import BlobPage, IndexPage, Project, SiteIdentity, TreePage
+from partlet.site.social import DEFAULT_IMAGE, Image, link_preview, project_image
 from partlet.site.themes import ThemePresentation, resolve_theme
 from partlet.site.tree import FileEntry
 
@@ -31,11 +33,13 @@ _env.filters["human_size"] = _human_size
 
 
 def render_page(
-    page: IndexPage | TreePage | BlobPage, theme: ThemePresentation | None = None
+    page: IndexPage | TreePage | BlobPage,
+    theme: ThemePresentation | None = None,
+    image: Image = DEFAULT_IMAGE,
 ) -> bytes:
     return (
         _env.get_template(f"{page.kind}.html")
-        .render(page=page, theme=theme)
+        .render(page=page, theme=theme, preview=link_preview(page, image), image=image)
         .encode("utf-8")
     )
 
@@ -46,7 +50,8 @@ def render_project(
     theme: ThemePresentation | None = None,
     identity: SiteIdentity | None = None,
 ) -> dict[str, bytes]:
-    out = {}
+    image, png = project_image(project, entries, identity)
+    out = {CARD_NAME: png}
     for page in build_pages(project, entries):
         if identity is not None:
             page = replace(page, identity=identity)
@@ -55,7 +60,7 @@ def render_project(
             key = "index.html" if not page.path else f"tree/{tree_path}/index.html"
         else:
             key = f"blob/{page.entry.path}"
-        out[key] = render_page(page, theme)
+        out[key] = render_page(page, theme, image)
     for entry in sorted(entries, key=lambda e: e.path):
         out[f"raw/{entry.path}"] = entry.data
     return out

@@ -42,7 +42,7 @@ branch.
 | Field | Meaning |
 | -- | -- |
 | `site.source` | Required stable storage namespace for this monorepo. Match the Worker's `SOURCE` and workflow concurrency group. |
-| `site.base_url` | Required public site URL, including `https://`, used for links and clone URLs. |
+| `site.base_url` | Required public HTTP(S) site URL without credentials, query or fragment. Used for links, clone URLs and link previews. |
 | `site.name` | Optional display name linked to the site root; defaults to the hostname in `site.base_url`. |
 | `site.tagline` | Optional plain text shown at the left of the footer; defaults to empty. |
 | `site.readme` | Optional committed source-repository-relative Markdown file for the homepage introduction; absent means no introduction. See the homepage policy below. |
@@ -52,7 +52,7 @@ branch.
 | `site.theme.path` | Vendored theme directory, relative to the manifest, committed on `site.branch`. |
 | `site.theme.mode` | `auto` (default), `light`, or `dark`. |
 | `projects.NAME.path` | Required current project directory, relative to the source root. |
-| `projects.NAME.description` | Optional description displayed on the site. |
+| `projects.NAME.description` | Optional description displayed on the site and in [link previews](SITE.md#link-previews). |
 | `projects.NAME.previous_paths` | Optional list of earlier directory locations to include in the same export. Defaults to `[]`. |
 | `projects.NAME.approved` | Exported commit hash written by `partlet review`. Without it, the project is skipped. |
 | `projects.NAME.allow_rewrite_of` | Exact currently published commit whose replacement was authorized by `review --allow-rewrite`. |

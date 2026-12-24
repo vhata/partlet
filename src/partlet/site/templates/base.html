@@ -3,7 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}{% endblock %}</title>
+<title>{{ preview.title }}</title>
+<link rel="canonical" href="{{ preview.url }}">
+<meta name="description" content="{{ preview.description }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ page.identity.name }}">
+<meta property="og:title" content="{{ preview.title }}">
+<meta property="og:description" content="{{ preview.description }}">
+<meta property="og:url" content="{{ preview.url }}">
+<meta property="og:image" content="{{ preview.image_url }}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="{{ image.width }}">
+<meta property="og:image:height" content="{{ image.height }}">
+<meta property="og:image:alt" content="{{ image.alt }}">
+<meta name="twitter:card" content="{{ 'summary_large_image' if image.width >= 1.5 * image.height else 'summary' }}">
+<meta name="twitter:title" content="{{ preview.title }}">
+<meta name="twitter:description" content="{{ preview.description }}">
+<meta name="twitter:image" content="{{ preview.image_url }}">
+<meta name="twitter:image:alt" content="{{ image.alt }}">
 <link rel="stylesheet" href="{{ theme.stylesheet_url if theme else '/_partlet/style.css' }}">
 </head>
 <body>

@@ -29,6 +29,7 @@ from partlet.site.render import (
     render_site_index,
     site_stylesheet,
 )
+from partlet.site.social import LOGO, LOGO_PATH
 from partlet.site.themes import (
     FORMAT_VERSION,
     ResolvedTheme,
@@ -111,7 +112,7 @@ def project_prefix(source: str, name: str) -> str:
 
 
 # Bump for renderer changes requiring regeneration, independently of model versions.
-RENDERER_REVISION = 2
+RENDERER_REVISION = 3
 
 
 def build_id(
@@ -418,6 +419,7 @@ def write_site_index(
         )
     if theme is not None:
         _upload_theme(store, site, theme)
+    store.put(f"{site.source}/static/{LOGO_PATH}", LOGO, "image/png")
     # The Worker error page needs a source-independent default stylesheet.
     store.put(
         f"{site.source}/static/style.css", site_stylesheet(), "text/css; charset=utf-8"

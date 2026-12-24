@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import signal
 import socket
@@ -270,7 +271,20 @@ def test_review_publish_clone_rapid_updates_and_unpublish(
     runtime.seed(store)
     clone = tmp_path / "clone"
     with runtime.worker() as base:
-        assert request(base + "/foo")[0] == 200
+        for path in ("/", "/foo", "/foo/tree/docs", "/foo/blob/src/a.py"):
+            status, _, html = request(base + path)
+            assert status == 200
+            assert f'property="og:url" content="{base}{path}"'.encode() in html
+            image = re.search(rb'property="og:image" content="([^"]+)"', html)[
+                1
+            ].decode()
+            assert image.startswith(base + "/")
+            if path != "/":
+                assert image == base + "/foo/social-preview.png"
+            status, headers, png = request(image)
+            assert status == 200 and headers["Content-Type"] == "image/png"
+            assert png.startswith(b"\x89PNG\r\n\x1a\n")
+
         assert b"Synthetic public" in request(base + "/foo")[2]
         assert request(base + "/foo/raw/src/a.py")[2] == b"print('first')\n"
         assert request(base + "/foo/tree/docs/index.html")[0] == 200
@@ -389,6 +403,7 @@ def test_review_publish_clone_rapid_updates_and_unpublish(
     with runtime.worker() as base:
         assert request(base + "/foo")[0] == 404
         assert request(base + "/foo/info/refs")[0] == 404
+        assert request(base + "/foo/social-preview.png")[0] == 404
         assert b"foo" not in request(base + "/_partlet/index.json")[2]
         runtime.run(
             "git", "clone", base + "/foo", str(tmp_path / "retired"), expected=128

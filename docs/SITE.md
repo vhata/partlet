@@ -146,6 +146,40 @@ index, so project results can correctly say `unchanged`. Content edits
 do not require a Worker deployment. Updating Partlet itself is a
 separate task covered by [Upgrading Partlet](UPGRADING.md).
 
+## Link previews
+
+When you share a project link, Partlet supplies the project name,
+description and a 1280 × 640 PNG. Directory and file links include their
+path in the title and share the project's image. Set
+`projects.NAME.description` to a short explanation of what the project
+does. The homepage uses the site name, tagline and Partlet logo. Partlet
+uses Open Graph and Twitter Card metadata in the static HTML.
+
+Each project's generated card has a distinct pattern, the site and
+project names, the public branch and the abbreviated exported revision.
+The bundled font has limited character support. The card simplifies
+accents and punctuation. For text it still cannot display, it uses the
+hostname in place of the site name and omits the description if needed.
+The HTML metadata retains the original text.
+
+To supply your own artwork, commit `social-preview.png` or
+`assets/social-preview.png` **inside the exported project directory**.
+For example, use `tools/foo/assets/social-preview.png` for a project
+whose path is `tools/foo`. The root file takes priority. Use a regular
+PNG, ideally 1280 × 640, up to 5 MiB and 4096 pixels per side. These
+files are part of the project's public history, clones and archives.
+Generated cards exist only on the site. Partlet checks PNG structure and
+checksums and ignores symlinks. It never fetches images from README
+links.
+
+Run `partlet preview`, open
+`http://127.0.0.1:8787/foo/social-preview.png` for project `foo` and
+check the page source for `og:title`, `og:description` and `og:image`.
+For an existing installation,
+[upgrade the Worker and republish](UPGRADING.md#upgrade-a-site) to serve
+the images. Check the same URLs on the public domain. Chat clients may
+cache older previews independently.
+
 ## Edit or remove the introduction
 
 To edit it, change the selected Markdown, review it for private content,

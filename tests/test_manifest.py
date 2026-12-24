@@ -60,6 +60,23 @@ def test_site_identity_configuration():
     assert site.tagline == "A & B"
 
 
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://user:secret@x",
+        "https://x/?token=secret",
+        "javascript:bad",
+        "https://x/#",
+        "https://x:bad",
+        "https://x:65536",
+    ],
+)
+def test_public_site_url_required_even_without_projects(url):
+    with pytest.raises(ManifestError, match="site.base_url") as exc:
+        parse_manifest(f'[site]\nsource = "s"\nbase_url = "{url}"\n')
+    assert "secret" not in str(exc.value)
+
+
 def test_no_projects_is_valid():
     m = parse_manifest('[site]\nsource = "s"\nbase_url = "https://x"\n')
     assert m.projects == {}

@@ -16,7 +16,9 @@ INFO = build_project(
 
 def render(entries):
     return {
-        k: v.decode("utf-8") if not k.startswith("raw/") else v
+        k: v.decode("utf-8")
+        if not k.startswith("raw/") and k != "social-preview.png"
+        else v
         for k, v in render_project(INFO, entries).items()
     }
 
@@ -30,6 +32,7 @@ def test_keys_for_every_file_and_directory():
         ]
     )
     assert set(pages) == {
+        "social-preview.png",
         "index.html",
         "tree/src/index.html",
         "tree/src/children/deep/index.html",
@@ -150,7 +153,11 @@ def test_plain_readme_symlink_target_and_description_are_escaped():
         FileEntry("README", b"<script>x</script>\n"),
         FileEntry("link", b"<b>target", is_symlink=True),
     ]
-    pages = {k: v.decode("utf-8") for k, v in render_project(info, entries).items()}
+    pages = {
+        k: v.decode("utf-8")
+        for k, v in render_project(info, entries).items()
+        if k != "social-preview.png"
+    }
     index = pages["index.html"]
     assert "<script>" not in index
     assert "&lt;script&gt;x&lt;/script&gt;" in index
@@ -223,7 +230,11 @@ def test_theme_applies_to_every_rendered_page_and_site_index():
     assert b'class="size"' not in index
     for data in [
         index,
-        *(data for path, data in pages.items() if not path.startswith("raw/")),
+        *(
+            data
+            for path, data in pages.items()
+            if not path.startswith("raw/") and path != "social-preview.png"
+        ),
     ]:
         assert f'href="{theme.stylesheet_url}"'.encode() in data
         assert b'data-theme="paper" data-mode="dark"' in data

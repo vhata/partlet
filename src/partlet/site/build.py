@@ -87,6 +87,7 @@ def build_index(
             )
         ),
         identity=identity or SiteIdentity(_site_hostname(base_url)),
+        url=urls.public_base_url(base_url) + "/",
     )
 
 

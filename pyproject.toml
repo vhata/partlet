@@ -12,6 +12,7 @@ dependencies = [
   "boto3>=1.36",
   "jinja2>=3.1",
   "markdown-it-py>=3.0",
+  "pillow>=11",
   "pygments>=2.18",
   "tomlkit>=0.13",
 ]
@@ -51,6 +52,7 @@ include = [
   "/src/partlet/**/*.py",
   "/src/partlet/site/templates/*.html",
   "/src/partlet/site/themes/*.css",
+  "/src/partlet/site/partlet.png",
   "/scripts/install.sh",
   "/scripts/install-gitleaks.sh",
   "/worker/src/*.ts",

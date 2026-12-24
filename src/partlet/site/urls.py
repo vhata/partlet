@@ -19,21 +19,31 @@ def archive_url(project: str, fmt: str) -> str:
     return f"/{project}/archive/{project}.{fmt}"
 
 
-def clone_url(base_url: str, project: str) -> str:
-    """Build a public clone URL without credentials or active URL schemes."""
+def public_base_url(base_url: str) -> str:
+    """Validate the public prefix used for clone and link preview URLs."""
     from urllib.parse import urlsplit
 
-    parsed = urlsplit(base_url)
+    try:
+        parsed = urlsplit(base_url)
+        # urlsplit defers port validation until this property is read.
+        port = parsed.port
+    except ValueError:
+        raise ValueError("invalid base_url host or port") from None
     if (
         parsed.scheme not in ("http", "https")
         or not parsed.hostname
+        or port == 0
         or parsed.username is not None
         or parsed.password is not None
-        or parsed.query
-        or parsed.fragment
+        or "?" in base_url
+        or "#" in base_url
         or any(c.isspace() or ord(c) < 32 or c == "\\" for c in base_url)
     ):
         raise ValueError(
             "base_url must be a public HTTP(S) URL without credentials, query or fragment"
         )
-    return base_url.rstrip("/") + tree_url(project, "")
+    return base_url.rstrip("/")
+
+
+def clone_url(base_url: str, project: str) -> str:
+    return public_base_url(base_url) + tree_url(project, "")

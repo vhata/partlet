@@ -83,7 +83,7 @@ def test_theme_change_rerenders_without_changing_git_or_archives(
     theme = resolve_theme(changed.site.theme)
     expected_url = theme.stylesheet_url.encode()
     for key in store.list(f"s/p/foo/site/{after['build']}/"):
-        if "/raw/" not in key:
+        if "/raw/" not in key and not key.endswith("/social-preview.png"):
             assert stylesheet(store.get(key)) == expected_url
     assert stylesheet(store.get("s/index.html")) == expected_url
     assert store.get("s/static/style.css") == site_stylesheet()

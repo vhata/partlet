@@ -1,4 +1,4 @@
-<p><img src="assets/partlet.png" alt="Partlet logo" width="80" height="80"></p>
+<p><img src="src/partlet/site/partlet.png" alt="Partlet logo" width="80" height="80"></p>
 
 # Partlet
 
