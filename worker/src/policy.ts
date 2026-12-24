@@ -23,13 +23,14 @@ export const TEXT = "text/plain; charset=utf-8";
 export const OCTET = "application/octet-stream";
 export const CSS = "text/css; charset=utf-8";
 export const JSON_TYPE = "application/json";
+export const PNG = "image/png";
 
 // The number of leading bytes a raw file is classified from; the same
 // window git and the publisher's is_binary() use for the NUL check.
 export const SNIFF_BYTES = 8000;
 
 const IMAGE_TYPES: Record<string, string> = {
-  png: "image/png",
+  png: PNG,
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
   gif: "image/gif",
@@ -38,7 +39,7 @@ const IMAGE_TYPES: Record<string, string> = {
 
 export const THEME_TYPES = {
   css: CSS,
-  png: "image/png",
+  png: PNG,
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
   gif: "image/gif",

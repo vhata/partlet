@@ -1,7 +1,7 @@
 import { env, exports } from "cloudflare:workers";
 import { beforeAll, describe, expect, it } from "vitest";
 import worker from "../src/index";
-import { BUILD, PACK, put, seedSite, TIP } from "./site";
+import { BUILD, PACK, PNG, put, seedSite, TIP } from "./site";
 
 const ORIGIN = "https://partlet.test";
 
@@ -79,6 +79,29 @@ describe("pages", () => {
     expect(await text(await get("/moved"))).toBe("old");
     await put("p/moved/current", JSON.stringify({ build, tip: TIP }));
     expect(await text(await get("/moved"))).toBe("new");
+  });
+});
+
+describe("project previews", () => {
+  it("serves the generated PNG separately from an exported file of the same name", async () => {
+    await put(`p/foo/site/${BUILD}/raw/social-preview.png`, "exported");
+    const res = await get("/foo.git/social-preview.png");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toBe("image/png");
+    expect(res.headers.get("Cache-Control")).toBe("public, max-age=60");
+    expect(res.headers.get("Content-Security-Policy")).toContain("sandbox");
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(res.headers.get("Content-Disposition")).toBeNull();
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(PNG);
+    expect(await text(await get("/foo/raw/social-preview.png"))).toBe("exported");
+  });
+
+  it("requires a preview in the current build", async () => {
+    await put(`p/cards/site/${BUILD}/social-preview.png`, "previous");
+    await put("p/cards/current", JSON.stringify({ build: "00000000000000aa", tip: TIP }));
+    expect((await get("/cards/social-preview.png")).status).toBe(404);
+    await put("p/cards/site/00000000000000aa/social-preview.png", "current");
+    expect(await text(await get("/cards/social-preview.png"))).toBe("current");
   });
 });
 
@@ -213,6 +236,7 @@ describe("HEAD requests", () => {
     ["/foo/info/refs", "text/plain; charset=utf-8", "57"],
     [`/foo/objects/pack/${PACK}.pack`, "application/x-git-packed-objects", "21"],
     ["/foo/raw/img/logo.png", "image/png", "10"],
+    ["/foo/social-preview.png", "image/png", "10"],
     ["/foo/blob/README.md", "text/html; charset=utf-8", "21"],
   ])("HEAD %s has the GET headers and length", async (path, type, length) => {
     const res = await get(path, { method: "HEAD" });
@@ -227,6 +251,7 @@ describe("not found and errors", () => {
   it.each([
     "/nope",
     "/nope/info/refs",
+    "/nope/social-preview.png",
     "/foo/blob/missing",
     "/foo/tree/README.md",
     "/foo/raw/missing",

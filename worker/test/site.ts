@@ -7,7 +7,7 @@ export const BUILD = "7e8b3f9bae3d6b4f";
 export const TIP = "0388eccc54e23fceeb8d075004aed6ff082a92db";
 export const PACK = "pack-3e4b03e8469867eeca8958e4bf4a8ca2d484f1a5";
 
-const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
+export const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
 
 export const BLOBS: Record<string, string | Uint8Array> = {
   "README.md": "# Foo\n",
@@ -49,6 +49,7 @@ export async function seedProject(name = "foo", build = BUILD, tip = TIP): Promi
   await put(`${p}/git/objects/pack/${PACK}.pack`, "PACK-bytes-0123456789");
   await put(`${p}/git/objects/pack/${PACK}.idx`, "IDX-bytes");
   await put(`${p}/site/${build}/index.html`, `<p>project ${name}</p>`);
+  await put(`${p}/site/${build}/social-preview.png`, PNG);
   await put(`${p}/site/${build}/tree/docs/index.html`, "<p>tree docs</p>");
   await put(
     `${p}/site/${build}/tree/docs/children/index.html/index.html`,

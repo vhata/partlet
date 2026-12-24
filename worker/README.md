@@ -111,6 +111,11 @@ push discovery returns 403. A smart upload-pack probe receives plain
 refs so Git falls back to dumb HTTP. Loose objects and alternates are
 deliberately absent because the publisher emits packs only.
 
+`/<project>/social-preview.png` serves the generated link preview from
+the current site build. It returns 404 when that build has no preview.
+An exported file with the same name keeps its own `raw/` and `blob/`
+URLs.
+
 Paths decode once per segment. Invalid UTF-8, malformed escapes, encoded
 slashes, NUL and dot segments are rejected. URL parsers can normalize
 dot segments before the handler sees them; the resulting public route

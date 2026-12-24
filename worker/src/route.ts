@@ -18,6 +18,7 @@ const THEME_SEGMENT_RE = /^[A-Za-z0-9_-][A-Za-z0-9._-]*(?![\s\S])/;
 // so a change to the publisher's layout is one edit in this file.
 export const SITE_KEYS = {
   project: "index.html",
+  preview: "social-preview.png",
   tree: (dir: string) => `tree/${dir.split("/").join("/children/")}/index.html`,
   blob: (path: string) => `blob/${path}`,
   raw: (path: string) => `raw/${path}`,
@@ -33,6 +34,7 @@ export type Route =
   // `key` is relative to the live site build (SITE_KEYS); `path` is the
   // file's path in the project.
   | { kind: "page"; project: string; key: string }
+  | { kind: "preview"; project: string; key: string }
   | { kind: "raw"; project: string; path: string; key: string }
   | { kind: "archive"; project: string; format: ArchiveFormat }
   // `path` is the key under the project's git/ prefix.
@@ -131,6 +133,9 @@ export function parseRoute(pathname: string): Route | null {
   const [section, ...tail] = rest;
   if (rest.length === 0 || (rest.length === 1 && section === "")) {
     return { kind: "page", project, key: SITE_KEYS.project };
+  }
+  if (section === "social-preview.png" && tail.length === 0) {
+    return { kind: "preview", project, key: SITE_KEYS.preview };
   }
   if (section === "tree") {
     const dirs = tail.at(-1) === "" ? tail.slice(0, -1) : tail;
