@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% block title %}{{ page.project.name }}{% if page.path %}/{{ page.path }}{% endif %}{% endblock %}
 {% block main %}
 <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Projects</a><span aria-hidden="true">/</span>{% for crumb in page.breadcrumbs %}<a href="{{ crumb.url }}"{% if loop.last %} aria-current="page"{% endif %}>{{ crumb.label }}</a>{% if not loop.last %}<span aria-hidden="true">/</span>{% endif %}{% endfor %}</nav>
 <div class="page-heading project-heading">

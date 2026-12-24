@@ -49,6 +49,7 @@ class IndexPage:
     projects: tuple[Project, ...]
     intro_html: Markup | None = None
     identity: SiteIdentity = field(default_factory=lambda: SiteIdentity("Projects"))
+    url: str | None = None
     output_version: Literal[1] = field(default=1, init=False)
     kind: Literal["index"] = field(default="index", init=False)
 

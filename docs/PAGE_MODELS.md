@@ -78,7 +78,9 @@ Optional fields with defined absence semantics may be added to version
    changing requiredness requires a new output version. Theme versions
    and renderer build identity are separate contracts.
 
-Index pages optionally carry `intro_html`, absent when no `site.readme`
-is selected. Every page carries public `identity.name` and
+Published index pages include the absolute public root `url` for link
+previews. It is absent on manually constructed records without a base
+URL. Index pages optionally carry `intro_html`, absent when no
+`site.readme` is selected. Every page carries public `identity.name` and
 `identity.tagline`. Durable homepage HTML is validated before it regains
 its trusted HTML marker. Source paths never enter these models.

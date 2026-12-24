@@ -45,6 +45,11 @@ rebuild pages automatically on publication, even without new project
 commits; they do not change exported history or require renewed history
 approval.
 
+For [link previews](SITE.md#link-previews), deploy the Worker with the
+`/<project>/social-preview.png` route before republishing. After
+publication, open the image URL for a published project and verify the
+page's `og:image` points to it.
+
 ### Republish with GitHub Actions
 
 If your site normally publishes through GitHub Actions, use that

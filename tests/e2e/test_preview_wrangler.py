@@ -94,7 +94,11 @@ def test_preview_cli_browses_clones_and_cleans_on_shutdown(
                 pytest.fail(f"preview did not become ready: {log.read_text()}")
             page = fetch("/foo/")
             assert b"<h1>Local preview</h1>" in page
-            assert f"{base}/foo".encode() in page
+            assert (
+                f'property="og:image" content="{base}/foo/social-preview.png"'.encode()
+                in page
+            )
+            assert fetch("/foo/social-preview.png").startswith(b"\x89PNG\r\n\x1a\n")
             assert b'data-theme="terminal" data-mode="dark"' in page
             stylesheet = re.search(rb'href="(/_partlet/themes/[^\"]+/style.css)"', page)
             assert stylesheet and fetch(stylesheet[1].decode())

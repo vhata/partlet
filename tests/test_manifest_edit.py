@@ -37,7 +37,7 @@ def test_replaces_and_adds_fields_keeping_comments(tmp_path):
 def test_inline_project_table(tmp_path):
     path = tmp_path / "partlet.toml"
     path.write_text(
-        '[site]\nsource = "s"\nbase_url = "x"\n[projects]\nfoo = { path = "foo" }\n'
+        '[site]\nsource = "s"\nbase_url = "https://x"\n[projects]\nfoo = { path = "foo" }\n'
     )
     set_project_fields(path, "foo", {"approved": "e" * 40})
     assert load_manifest(path).projects["foo"].approved == "e" * 40

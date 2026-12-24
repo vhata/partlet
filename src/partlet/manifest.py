@@ -11,6 +11,8 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from partlet.site.urls import public_base_url
+
 NAME_RE = re.compile(r"[a-z0-9][a-z0-9._-]*")
 SHA_RE = re.compile(r"[0-9a-f]{40}")
 
@@ -204,10 +206,16 @@ def _parse_site(raw: Any) -> Site:
     base_url = _str(raw, "base_url", "site")
     if not base_url:
         raise ManifestError("site.base_url is required")
+    try:
+        base_url = public_base_url(base_url)
+    except ValueError as exc:
+        raise ManifestError(
+            "site.base_url must be a public HTTP(S) URL without credentials, query or fragment"
+        ) from exc
     return Site(
         source=source,
         branch=_str(raw, "branch", "site", "main"),
-        base_url=base_url.rstrip("/"),
+        base_url=base_url,
         name=_str(raw, "name", "site", _site_name(base_url)) or _site_name(base_url),
         tagline=_str(raw, "tagline", "site", "") or "",
         readme=_readme_path(raw),

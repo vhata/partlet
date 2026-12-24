@@ -1,7 +1,8 @@
 # Artwork
 
-`partlet.svg` is the original project logo. `partlet.png` is its
-transparent 256 x 256 raster version, rendered from the same SVG.
+`partlet.svg` is the original project logo.
+[`partlet.png`](../src/partlet/site/partlet.png) is its transparent 256
+x 256 raster version, rendered from the same SVG.
 
 A mint project tile leaves a stack of directories and becomes a
 standalone repository card, on a rounded ink background.

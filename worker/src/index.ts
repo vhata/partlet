@@ -18,6 +18,7 @@ import {
   HTML,
   JSON_TYPE,
   PAGE_CSP,
+  PNG,
   parseRange,
   rawType,
   SNIFF_BYTES,
@@ -197,7 +198,7 @@ async function serveRaw(request: Request, env: Env, key: string, path: string): 
 async function serveProjectFile(
   request: Request,
   env: Env,
-  route: Extract<Route, { kind: "page" | "raw" | "archive" }>,
+  route: Extract<Route, { kind: "page" | "preview" | "raw" | "archive" }>,
 ): Promise<Response> {
   const current = await readCurrent(env, route.project);
   if (current === null) return notFound(request);
@@ -210,6 +211,13 @@ async function serveProjectFile(
         env,
         `${site}/${route.key}`,
         baseHeaders(HTML, PAGE_CSP, CACHE_REVALIDATE),
+      );
+    case "preview":
+      return serveObject(
+        request,
+        env,
+        `${site}/${route.key}`,
+        baseHeaders(PNG, FILE_CSP, CACHE_REVALIDATE),
       );
     case "raw":
       return serveRaw(request, env, `${site}/${route.key}`, route.path);
